@@ -97,17 +97,7 @@ The dashboard runs on its own from the committed JSON in `web/data/`, with no Go
 cd web && npm install && npm run dev        # http://localhost:3000
 ```
 
-The dbt project needs a Google Cloud project with BigQuery, a service account, and a Sheet with the same columns shared with that account (the master Sheet isn't public). [`docs/SETUP.md`](docs/SETUP.md) walks through all of it.
-
-```bash
-python3.12 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-cp profiles.example.yml profiles.yml        # the key path comes from $CURB_GCP_KEYFILE
-dbt deps
-dbt run-operation stage_external_sources    # external table over the Sheet
-dbt build                                   # seeds, models and tests
-mf query --metrics total_mishap_loss --group-by metric_time__year
-```
+The dbt project reads a private Google Sheet through a BigQuery external table, so the pipeline isn't reproducible outside this project. The models, metrics and saved queries are all in the repo to read.
 
 ## Built With AI
 
