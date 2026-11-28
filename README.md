@@ -86,7 +86,7 @@ macros/        clean_usd
 scripts/       export_metrics.py, forecast.py, audit_forecast.py
 web/           the Next.js dashboard
 DEFINITIONS.md every column description, as dbt doc blocks
-docs/          PROJECT_BRIEF.md (the thesis and data rules), SETUP.md
+docs/          PROJECT_BRIEF.md (the thesis and data rules)
 ```
 
 ## Running It
