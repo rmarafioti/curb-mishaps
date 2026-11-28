@@ -13,11 +13,14 @@ flowchart LR
     A[Google Sheet<br/>one row per mishap] --> B[BigQuery<br/>external table]
     S[Net worth + CPI<br/>dbt seed] --> C
     B --> C[dbt<br/>staging → star schema]
-    C --> D[MetricFlow<br/>semantic models + metrics]
+    C --> D[MetricFlow<br/>mishap + net worth metrics]
     D --> E[Saved queries<br/>exported from prod]
     E --> F[Next.js dashboard<br/>static, on Vercel]
-    D --> G[Python forecast<br/>Monte Carlo]
-    G --> S2[Forecast seed] --> C
+    D -. mf query .-> G[forecast.py<br/>Monte Carlo, outside dbt]
+    G -. writes .-> H[Forecast seed]
+    H --> I[dbt<br/>stg + fct_season_forecast]
+    I --> J[MetricFlow<br/>forecast metrics]
+    J --> E
 ```
 
 1. **Research.** Every episode was checked against Wikipedia and IMDb synopses and re-watched. Each mishap gets a row in a Google Sheet with a review call (keep, drop, unsure), a price, how it was priced, a confidence level and a source.
@@ -44,7 +47,7 @@ In most setups, a dashboard or an AI agent queries the semantic layer live. Metr
 
 ## The Forecast
 
-The Future Flops page asks what Seasons 13 and 14 would have cost if the show had kept going. [`scripts/forecast.py`](scripts/forecast.py) is a frequency-severity model in insurance style. Mishap counts come from a negative binomial fit to everyday mishaps per episode, and each simulated mishap costs what a real one of its kind did, drawn at random. Catastrophes are a separate switch. Only the house fire and Latte Larry's can happen again (the show's one divorce is left out), so the chance is their real rate, 2 in 12 seasons. A trend across seasons is used only if it's statistically significant, and neither is, so the 12 seasons are pooled. Its inputs come from `mf query`, so the forecast reads the same governed numbers as the dashboard. Its output is a seed that flows back through dbt and MetricFlow like every other number. [`scripts/audit_forecast.py`](scripts/audit_forecast.py) runs 13 checks on the inputs, the fit, a backtest against the real seasons and the currency conversion.
+The Future Flops page asks what Seasons 13 and 14 would have cost if the show had kept going. [`scripts/forecast.py`](scripts/forecast.py) is a frequency-severity model in insurance style. Mishap counts come from a negative binomial fit to everyday mishaps per episode, and each simulated mishap costs what a real one of its kind did, drawn at random. Catastrophes are a separate switch. Only the house fire and Latte Larry's can happen again (the show's one divorce is left out), so the chance is their real rate, 2 in 12 seasons. A trend across seasons is used only if it's statistically significant, and neither is, so the 12 seasons are pooled. Its inputs come from `mf query`, so the forecast reads the same governed numbers as the dashboard. Its output is a seed that goes through its own dbt models and semantic model to the dashboard, like every other number. The script runs between builds, outside dbt, so dbt's DAG has no cycle. The forecast seed has no parents, and nothing in the mishap models depends on it. [`scripts/audit_forecast.py`](scripts/audit_forecast.py) runs 13 checks on the inputs, the fit, a backtest against the real seasons and the currency conversion.
 
 ## Stack
 
