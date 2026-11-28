@@ -4,8 +4,8 @@ A refresher you can follow top to bottom on the Mac (Apple silicon, zsh). Takes 
 
 Choices made here:
 
-- **New GCP project** for this repo (not `bpproject-504300`), so billing, permissions and the portfolio link stay separate.
-- **Service account + JSON key** for auth, the same route that worked for bp_project. `gcloud auth application-default login` with the Drive scope tends to hit Google's "app is blocked" screen, and dbt needs Drive access to read the Sheet.
+- **New GCP project** for this repo, separate from any other project, so billing, permissions and the portfolio link stay separate.
+- **Service account + JSON key** for auth. `gcloud auth application-default login` with the Drive scope tends to hit Google's "app is blocked" screen, and dbt needs Drive access to read the Sheet.
 - **Datasets in `US`**: `curb_raw` (external tables), `curb_dev` (your dev builds), `curb_prod` (what the website reads).
 
 ---
@@ -21,7 +21,7 @@ Choices made here:
 
 ### A2. Point gcloud at the new project
 
-dbt itself doesn't use this (it connects with the service account key). It matters for the `gcloud` and `bq` commands below: gcloud has one active project for the whole Mac, currently `bpproject-504300`, so without switching, `bq mk` would create the datasets in the wrong project. A named configuration makes the switch one command each way.
+dbt itself doesn't use this (it connects with the service account key). It matters for the `gcloud` and `bq` commands below: gcloud has one active project for the whole machine, so without switching away from your current one, `bq mk` would create the datasets in the wrong project. A named configuration makes the switch one command each way.
 
 ```bash
 gcloud config configurations list                    # you'll see your existing one
@@ -96,7 +96,7 @@ gh repo create curb-mishaps --public --description "Larry David's mishap losses,
 ### B2. Clone it and add the starter kit
 
 ```bash
-cd ~/fullstack_academy                       # same parent folder as bp_project
+cd ~/fullstack_academy
 git clone https://github.com/<your-username>/curb-mishaps.git
 cd curb-mishaps
 # unzip the starter kit Claude sent into this folder, so dbt_project.yml sits at the repo root
@@ -124,7 +124,7 @@ dbt may print a notice that "dbt v2 is available". Ignore it for now: `pip` inst
 
 ### B4. dbt profile
 
-Keep the connection inside the repo. dbt looks for `profiles.yml` in the folder you run it from before it falls back to `~/.dbt/`, so a copy at the repo root is all this project uses, and bp_project's `~/.dbt/profiles.yml` is never touched.
+Keep the connection inside the repo. dbt looks for `profiles.yml` in the folder you run it from before it falls back to `~/.dbt/`, so a copy at the repo root is all this project uses, and any other project's `~/.dbt/profiles.yml` is never touched.
 
 ```bash
 cp profiles.example.yml profiles.yml         # gitignored; holds no secrets (key path comes from $CURB_GCP_KEYFILE)
