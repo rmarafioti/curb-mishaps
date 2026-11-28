@@ -8,19 +8,39 @@ Larry's mishaps are the hook. The point is the **dbt semantic layer**. Define a 
 
 ## How It Works
 
-```mermaid
-flowchart LR
-    A[Google Sheet<br/>one row per mishap] --> B[BigQuery<br/>external table]
-    S[Net worth + CPI<br/>dbt seed] --> C
-    B --> C[dbt<br/>staging → star schema]
-    C --> D[MetricFlow<br/>mishap + net worth metrics]
-    D --> E[Saved queries<br/>exported from prod]
-    E --> F[Next.js dashboard<br/>static, on Vercel]
-    D -. mf query .-> G[forecast.py<br/>Monte Carlo, outside dbt]
-    G -. writes .-> H[Forecast seed]
-    H --> I[dbt<br/>stg + fct_season_forecast]
-    I --> J[MetricFlow<br/>forecast metrics]
-    J --> E
+```text
+        Google Sheet                 Net worth + CPI
+     one row per mishap                 dbt seed
+              │                             │
+              ▼                             │
+   BigQuery external table                  │
+              │                             │
+              ▼                             │
+ dbt · staging → star schema ◄──────────────┘
+              │
+              ▼
+ MetricFlow · mishap metrics
+              │
+              ├──────── mf query ───────────┐
+              │                             ▼
+              │                 forecast.py · Monte Carlo
+              │                     runs outside dbt
+              │                             │ writes
+              │                             ▼
+              │                       Forecast seed
+              │                             │
+              │                             ▼
+              │                 dbt · fct_season_forecast
+              │                             │
+              │                             ▼
+              │               MetricFlow · forecast metrics
+              │                             │
+              ▼                             │
+  Saved queries · from prod ◄───────────────┘
+              │
+              ▼
+      Next.js dashboard
+      static, on Vercel
 ```
 
 1. **Research.** Every episode was checked against Wikipedia and IMDb synopses and re-watched. Each mishap gets a row in a Google Sheet with a review call (keep, drop, unsure), a price, how it was priced, a confidence level and a source.
