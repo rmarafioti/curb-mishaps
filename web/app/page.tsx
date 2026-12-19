@@ -1,17 +1,25 @@
 // Home: what the project is, one question per dashboard as the way into the tabs (plus a
 // shortcut to the answers), and the build story in short (full version on About).
 
+import type { Metadata } from "next";
 import Link from "next/link";
-import { AUTHOR, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { AUTHOR, AUTHOR_SAME_AS, HOME_TITLE, SITE_DESCRIPTION, SITE_NAME, SITE_URL, pageMetadata } from "@/lib/site";
 
-// structured data for search engines: the site and who made it
+export const metadata: Metadata = pageMetadata("/", { absolute: HOME_TITLE }, SITE_DESCRIPTION);
+
+// structured data for search engines: the site, what it's about (the show and Larry David, so
+// fans' searches find it) and who made it
 const JSON_LD = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   name: SITE_NAME,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
-  author: { "@type": "Person", name: AUTHOR.name, sameAs: [AUTHOR.linkedin, AUTHOR.github] },
+  about: [
+    { "@type": "TVSeries", name: "Curb Your Enthusiasm", sameAs: "https://www.imdb.com/title/tt0264235/" },
+    { "@type": "Person", name: "Larry David", sameAs: "https://en.wikipedia.org/wiki/Larry_David" },
+  ],
+  author: { "@type": "Person", name: AUTHOR.name, url: AUTHOR.website, sameAs: AUTHOR_SAME_AS },
 };
 
 // the build, in order; it ends in any consumer of the metrics (this dashboard, a BI tool, an
