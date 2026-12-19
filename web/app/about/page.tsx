@@ -3,7 +3,7 @@
 // number (the Total Mishap Loss example) is picked from the export, like every other page.
 
 import type { Metadata } from "next";
-import { pageMetadata } from "@/lib/site";
+import { AUTHOR, pageMetadata } from "@/lib/site";
 import Image from "next/image";
 import Link from "next/link";
 import headshot from "@/public/images/rich-marafioti.jpg";
@@ -371,19 +371,22 @@ export default function Page() {
               <strong className="author-name">Rich Marafioti</strong> is an analytics engineer working in K–12 education, with
               proficiencies in SQL, dbt, data modeling and BI development.
             </p>
+            <p>
+              <a target="_blank" rel="noopener noreferrer" href={AUTHOR.website}>richmarafioti.com</a>
+            </p>
             <ul className="link-row">
               <li>
-                <a target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/richmarafioti/" className="icon-link" aria-label="Rich Marafioti on LinkedIn">
+                <a target="_blank" rel="noopener noreferrer" href={AUTHOR.linkedin} className="icon-link" aria-label="Rich Marafioti on LinkedIn">
                   <LinkedInIcon />
                 </a>
               </li>
               <li>
-                <a target="_blank" rel="noopener noreferrer" href="https://github.com/rmarafioti" className="icon-link" aria-label="Rich Marafioti on GitHub">
+                <a target="_blank" rel="noopener noreferrer" href={AUTHOR.github} className="icon-link" aria-label="Rich Marafioti on GitHub">
                   <GitHubIcon />
                 </a>
               </li>
               <li>
-                <a href="mailto:richmarafioti@gmail.com" className="icon-link" aria-label="Email Rich Marafioti">
+                <a href={`mailto:${AUTHOR.email}`} className="icon-link" aria-label="Email Rich Marafioti">
                   <MailIcon />
                 </a>
               </li>

@@ -12,21 +12,21 @@ import "./globals.css";
 const display = Libre_Franklin({ subsets: ["latin"], weight: ["800", "900"], variable: "--font-display" });
 
 // Site-wide metadata. Each page adds its own title (shown as "<title> · Curb Mishaps"),
-// description and canonical address via pageMetadata(). The favicon, Apple icon and preview
+// description and canonical address via pageMetadata(). No canonical here, so a page without
+// its own (the 404) doesn't claim to be the home page. The favicon, Apple icon and preview
 // card come from app/icon.tsx, app/apple-icon.tsx and app/opengraph-image.tsx.
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: AUTHOR.name, url: AUTHOR.linkedin }],
+  authors: [{ name: AUTHOR.name, url: AUTHOR.website }],
   creator: AUTHOR.name,
   keywords: [
-    "Curb Your Enthusiasm", "Larry David", "dbt", "semantic layer", "MetricFlow", "BigQuery",
-    "analytics engineering", "data visualization",
+    "Curb Your Enthusiasm", "Larry David", "Larry David net worth", "Curb Your Enthusiasm episodes",
+    "HBO", "dbt", "semantic layer", "MetricFlow", "BigQuery", "analytics engineering", "data visualization",
   ],
-  alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: SITE_NAME, url: "/", title: SITE_NAME, description: SITE_DESCRIPTION },
+  openGraph: { type: "website", siteName: SITE_NAME, title: SITE_NAME, description: SITE_DESCRIPTION },
   twitter: { card: "summary_large_image", title: SITE_NAME, description: SITE_DESCRIPTION },
 };
 
